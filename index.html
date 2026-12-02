@@ -1,1 +1,115 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Precificação | Técnico de Lavadoras</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+.container{max-width:520px;margin:20px auto;background:white;padding:24px;border-radius:18px;box-shadow:0 8px 30px #00000012}
+h1{font-size:24px;margin:0 0 8px;color:#123b65}
+.sub{color:#64748b;font-size:14px;margin-bottom:25px}
+label{display:block;font-size:14px;font-weight:bold;margin:16px 0 7px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;outline:none}
+input:focus{border-color:#2563eb}
+button{width:100%;padding:14px;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:15px}
+.calcular{background:#1763c6;color:white}
+.limpar{background:#e2e8f0;color:#334155}
+.resultado{margin-top:22px;padding:18px;background:#eff6ff;border-radius:12px}
+.resultado h2{font-size:15px;margin:0 0 8px;color:#334155}
+.preco{font-size:32px;font-weight:bold;color:#1763c6;margin:5px 0 18px}
+.linha{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #dbeafe;font-size:14px}
+.linha:last-child{border:0}
+.nota{font-size:12px;color:#64748b;margin-top:18px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Calculadora de Precificação</h1>
+<p class="sub">Serviços de manutenção de máquinas de lavar</p>
+
+<label for="pecas">Peças e materiais (R$)</label>
+<input id="pecas" type="number" min="0" step="0.01" placeholder="Ex.: 85,00">
+
+<label for="deslocamento">Deslocamento (R$)</label>
+<input id="deslocamento" type="number" min="0" step="0.01" placeholder="Ex.: 20,00">
+
+<label for="outros">Outras despesas (R$)</label>
+<input id="outros" type="number" min="0" step="0.01" placeholder="Ex.: 10,00">
+
+<label for="horas">Tempo de serviço (horas)</label>
+<input id="horas" type="number" min="0" step="0.5" placeholder="Ex.: 2">
+
+<label for="valorHora">Valor da sua hora de trabalho (R$)</label>
+<input id="valorHora" type="number" min="0" step="0.01" placeholder="Ex.: 40,00">
+
+<label for="lucro">Margem adicional sobre os custos (%)</label>
+<input id="lucro" type="number" min="0" max="500" step="1" value="30">
+
+<button class="calcular" onclick="calcular()">CALCULAR PREÇO DO SERVIÇO</button>
+<button class="limpar" onclick="limpar()">LIMPAR CAMPOS</button>
+
+<div class="resultado" id="resultado" style="display:none">
+<h2>PREÇO SUGERIDO PARA COBRAR</h2>
+<div class="preco" id="preco">R$ 0,00</div>
+<div class="linha"><span>Peças e materiais</span><strong id="rPecas"></strong></div>
+<div class="linha"><span>Deslocamento</span><strong id="rDeslocamento"></strong></div>
+<div class="linha"><span>Outras despesas</span><strong id="rOutros"></strong></div>
+<div class="linha"><span>Mão de obra</span><strong id="rMaoObra"></strong></div>
+<div class="linha"><span>Custo total</span><strong id="rCusto"></strong></div>
+<div class="linha"><span>Lucro adicional</span><strong id="rLucro"></strong></div>
+</div>
+
+<p class="nota">A calculadora é uma ferramenta de apoio. O preço sugerido considera os custos informados, o valor da mão de obra e o percentual adicional escolhido. Impostos e taxas não informados não estão incluídos.</p>
+</div>
+
+<script>
+function dinheiro(valor){
+ return valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+
+function numero(id){
+ const valor=parseFloat(document.getElementById(id).value);
+ return Number.isFinite(valor) ? Math.max(0,valor) : 0;
+}
+
+function calcular(){
+ const pecas=numero('pecas');
+ const deslocamento=numero('deslocamento');
+ const outros=numero('outros');
+ const horas=numero('horas');
+ const valorHora=numero('valorHora');
+ const lucro=numero('lucro');
+
+ if(horas===0 && valorHora===0 && pecas===0 && deslocamento===0 && outros===0){
+  alert('Preencha os valores do serviço antes de calcular.');
+  return;
+ }
+
+ const maoObra=horas*valorHora;
+ const custo=pecas+deslocamento+outros+maoObra;
+ const adicional=custo*(lucro/100);
+ const preco=custo+adicional;
+
+ document.getElementById('preco').textContent=dinheiro(preco);
+ document.getElementById('rPecas').textContent=dinheiro(pecas);
+ document.getElementById('rDeslocamento').textContent=dinheiro(deslocamento);
+ document.getElementById('rOutros').textContent=dinheiro(outros);
+ document.getElementById('rMaoObra').textContent=dinheiro(maoObra);
+ document.getElementById('rCusto').textContent=dinheiro(custo);
+ document.getElementById('rLucro').textContent=dinheiro(adicional);
+ document.getElementById('resultado').style.display='block';
+}
+
+function limpar(){
+ document.querySelectorAll('input').forEach(campo=>{
+  campo.value=campo.id==='lucro'?'30':'';
+ });
+ document.getElementById('resultado').style.display='none';
+}
+</script>
+</body>
+</html>
+
